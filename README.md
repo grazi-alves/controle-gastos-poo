@@ -8,13 +8,19 @@ O enunciado do trabalho pode ser encontrado aqui:
 
 - [Trabalho Prático - Controle de Gastos](https://github.com/andrelanna/fga0158/tree/master/trabalhoPratico#trabalho-pr%C3%A1tico-de-orienta%C3%A7%C3%A3o-por-objetos)
 
-## Dados do Grupo
-
-- **Nome:** Graziele Alves
+---
 - **Disciplina:** Orientação por Objetos - FGA/UnB
 - **Curso:** Engenharia de Software
 - **Turma:** 26.2
 
+# Dados do grupo
+
+
+| Nome completo | GitHub |
+|---------------|-----------|
+| Graziele Alves| https://github.com/grazi-alves |
+| Leonardo Prais | https://github.com/PRAIS2K |
+| Pedro Miguel| https://github.com/PmGabeto |
 
 
 ## Como obter o projeto
