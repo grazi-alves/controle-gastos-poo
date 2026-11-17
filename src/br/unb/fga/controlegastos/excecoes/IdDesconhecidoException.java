@@ -1,7 +1,9 @@
-package br.unb.fga.controlegastos.excecoes;
+package excecoebr.unb.fga.controlegastos.excecoess;
+
 
 public class IdDesconhecidoException extends ControleDeGastosException {
-    public IdDesconhecidoException(String message) {
-        super(message);
+     private static final long serialVersionUID = 1L;
+    public IdDesconhecidoException(String mensagem) {
+        super(mensagem);
     }
 }
