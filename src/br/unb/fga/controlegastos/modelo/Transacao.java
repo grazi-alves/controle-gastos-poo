@@ -3,6 +3,7 @@ package br.unb.fga.controlegastos.modelo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import br.unb.fga.controlegastos.excecoes.*;
+import br.unb.fga.controlegastos.util.FormatadorMoeda;
 
 public abstract class Transacao implements Imprimivel {
     // Elemento estático: gerador sequencial único (não reaproveita ID após remoção)
@@ -11,14 +12,20 @@ public abstract class Transacao implements Imprimivel {
     private final int id;
     private String nome;
     private String descricao;
-    protected BigDecimal valor; // protected: acesso direto pelas subclasses Receita e Despesa
+    private BigDecimal valor;
     private LocalDate data;
     private Categoria categoria;
+    private final TipoTransacao tipoEsperado;
 
     // Construtor principal (protected: apenas subclasses podem instanciar)
-    protected Transacao(String nome, String descricao, BigDecimal valor, LocalDate data, 
-                        Categoria categoria, TipoTransacao tipoEsperado) 
-                        throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+    protected Transacao(
+            String nome,
+            String descricao,
+            BigDecimal valor,
+            LocalDate data,
+            Categoria categoria,
+            TipoTransacao tipoEsperado
+        ) throws ControleDeGastosException {
         
         // Ordem obrigatória de validação (Seção 3): (1) nome e descrição -> (2) categoria -> (3) valor
         validarTexto(nome, "Nome");
@@ -32,18 +39,22 @@ public abstract class Transacao implements Imprimivel {
         this.valor = valor;
         this.data = (data != null) ? data : LocalDate.now();
         this.categoria = categoria;
+        this.tipoEsperado= tipoEsperado;
     }
 
-    // Sobrecarga de construtor: omite a data e assume a data atual
-    protected Transacao(String nome, String descricao, BigDecimal valor, 
-                        Categoria categoria, TipoTransacao tipoEsperado) 
-                        throws NomeInvalidoOuNuloException, CategoriaNaoDefinidaException, ValorInvalidoException {
+    // Sobrecarga de construtor: omite a data e assume a data atual . seria mais funcional se o projeto rodasse em algum local alem do console
+    protected Transacao(
+            String nome,
+            String descricao,
+            BigDecimal valor,Categoria categoria,
+            TipoTransacao tipoEsperado
+    )throws ControleDeGastosException {
         this(nome, descricao, valor, LocalDate.now(), categoria, tipoEsperado);
     }
 
     // Métodos privados de validação (Encapsulamento)
     private void validarTexto(String texto, String campo) throws NomeInvalidoOuNuloException {
-        if (texto == null || texto.trim().isEmpty()) {
+        if (texto == null || texto.isBlank()) {
             throw new NomeInvalidoOuNuloException(campo + " da transação não pode ser nulo ou vazio.");
         }
     }
@@ -64,18 +75,24 @@ public abstract class Transacao implements Imprimivel {
             throw new ValorInvalidoException("O valor da transação deve ser maior que zero.");
         }
     }
+    private void validarData(LocalDate data) throws DataInvalidaException {
+        if (data == null) {
+            throw new DataInvalidaException("A data da transação não pode ser nula.");
+        }
+    }
 
     // Método abstrato para polimorfismo de sobrescrita nas subclasses
     public abstract BigDecimal efeitoNoSaldo();
 
-    // Método auxiliar abstrato para identificar o tipo no extrato
-    protected abstract String getTipoTexto();
+
 
     // Implementação da interface Imprimivel
     @Override
     public String linhaDeExtrato(BigDecimal saldoAcumulado) {
-        return String.format("%2d  %-8s %-25s %-15s %+10.2f %12.2f",
-                id, getTipoTexto(), nome, categoria.getNome(), efeitoNoSaldo(), saldoAcumulado);
+        return String.format("%3d  %-8s %-26s %-14s %14s %14s", //!
+                id, tipoEsperado, nome, categoria,
+                FormatadorMoeda.formatar(efeitoNoSaldo()),
+                FormatadorMoeda.formatar(saldoAcumulado));
     }
 
     // Getters
@@ -102,6 +119,11 @@ public abstract class Transacao implements Imprimivel {
     public Categoria getCategoria() {
         return categoria;
     }
+    public TipoTransacao getTipoEsperado() {
+        return tipoEsperado;
+    }
+
+
 
     // Setters públicos com validação (usados na atualização de dados textuais)
     public void setNome(String nome) throws NomeInvalidoOuNuloException {
@@ -120,8 +142,12 @@ public abstract class Transacao implements Imprimivel {
         this.valor = valor;
     }
 
-    void setCategoria(Categoria categoria, TipoTransacao tipoEsperado) throws CategoriaNaoDefinidaException {
-        validarCategoria(categoria, tipoEsperado);
+    void setCategoria(Categoria categoria ) throws CategoriaNaoDefinidaException {
+        validarCategoria(categoria, this.tipoEsperado);
         this.categoria = categoria;
+    }
+    public void setData(LocalDate data) throws DataInvalidaException {
+        validarData(data);
+        this.data = data;
     }
 }

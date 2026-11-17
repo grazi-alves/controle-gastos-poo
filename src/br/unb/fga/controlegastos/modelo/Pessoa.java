@@ -1,0 +1,12 @@
+package br.unb.fga.controlegastos.modelo;
+
+public class Pessoa {
+    private String nome;
+    Pessoa(String nome){
+        this.nome=nome;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+}
