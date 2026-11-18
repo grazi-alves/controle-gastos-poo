@@ -36,4 +36,13 @@ public class RepositorioEmMemoria<T extends Transacao> implements RepositorioTra
  public List<T> listarTodos() {
   return new ArrayList<>(elementos);   // cópia: quem chama não altera a lista interna
  }
+ @Override
+ public boolean existe(int id) {
+  for (T t : elementos) {
+   if (t.getId() == id) {
+    return true;
+   }
+  }
+  return false;
+ }
 }

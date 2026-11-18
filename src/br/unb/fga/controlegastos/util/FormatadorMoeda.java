@@ -15,4 +15,8 @@ public class FormatadorMoeda {
         NumberFormat nf = NumberFormat.getCurrencyInstance(PT_BR);
         return nf.format(valor);
     }
+    // Sobrecarga: mostra o sinal também nos positivos (+R$ 3.500,00 / -R$ 180,50)
+    public static String formatarComSinal(BigDecimal valor) {
+        return valor.signum() > 0 ? "+" + formatar(valor) : formatar(valor);
+    }
 }

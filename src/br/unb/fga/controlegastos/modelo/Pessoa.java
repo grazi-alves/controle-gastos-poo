@@ -1,8 +1,8 @@
 package br.unb.fga.controlegastos.modelo;
 
 public class Pessoa {
-    private String nome;
-    Pessoa(String nome){
+    private final String nome;
+    public Pessoa(String nome){
         this.nome=nome;
     }
 

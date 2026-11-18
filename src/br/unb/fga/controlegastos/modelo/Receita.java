@@ -20,8 +20,8 @@ public class Receita extends Transacao {
 
     // Polimorfismo de sobrescrita: receita retorna valor positivo (soma no saldo)
     @Override
-    public BigDecimal efeitoNoSaldo() {
-        return getValor();
+    protected BigDecimal aplicarSinal(BigDecimal valor) {
+        return valor;
     }
 
 

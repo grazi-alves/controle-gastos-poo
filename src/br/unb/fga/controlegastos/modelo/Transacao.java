@@ -1,6 +1,7 @@
 package br.unb.fga.controlegastos.modelo;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import br.unb.fga.controlegastos.excecoes.*;
 import br.unb.fga.controlegastos.util.FormatadorMoeda;
@@ -31,12 +32,11 @@ public abstract class Transacao implements Imprimivel {
         validarTexto(nome, "Nome");
         validarTexto(descricao, "Descrição");
         validarCategoria(categoria, tipoEsperado);
-        validarValor(valor);
-
+        BigDecimal valorEmCentavos = validarValor(valor);
         this.id = proximoId++;
         this.nome = nome;
         this.descricao = descricao;
-        this.valor = valor;
+        this.valor = valorEmCentavos;
         this.data = (data != null) ? data : LocalDate.now();
         this.categoria = categoria;
         this.tipoEsperado= tipoEsperado;
@@ -70,10 +70,16 @@ public abstract class Transacao implements Imprimivel {
         }
     }
 
-    private void validarValor(BigDecimal valor) throws ValorInvalidoException {
-        if (valor == null || valor.compareTo(BigDecimal.ZERO) <= 0) {
+    private BigDecimal validarValor(BigDecimal valor) throws ValorInvalidoException {
+        if (valor == null) {
+            throw new ValorInvalidoException("O valor da transação não pode ser nulo.");
+        }
+        BigDecimal emCentavos = valor.setScale(2, RoundingMode.HALF_EVEN);
+        if (emCentavos.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ValorInvalidoException("O valor da transação deve ser maior que zero.");
         }
+        return emCentavos;
+
     }
     private void validarData(LocalDate data) throws DataInvalidaException {
         if (data == null) {
@@ -82,16 +88,23 @@ public abstract class Transacao implements Imprimivel {
     }
 
     // Método abstrato para polimorfismo de sobrescrita nas subclasses
-    public abstract BigDecimal efeitoNoSaldo();
+    protected abstract BigDecimal aplicarSinal(BigDecimal valor);
+    public BigDecimal efeitoNoSaldo() {
+        return aplicarSinal(valor);
+    }
 
+    // Acesso de pacote: calcula o efeito de um novo valor sem alterar a transação
+    BigDecimal simularEfeito(BigDecimal novoValor) throws ValorInvalidoException {
+        return aplicarSinal(validarValor(novoValor));
+    }
 
 
     // Implementação da interface Imprimivel
     @Override
     public String linhaDeExtrato(BigDecimal saldoAcumulado) {
-        return String.format("%3d  %-8s %-26s %-14s %14s %14s", //!
+        return String.format("%3d  %-8s %-26s %-14s %14s %14s",
                 id, tipoEsperado, nome, categoria,
-                FormatadorMoeda.formatar(efeitoNoSaldo()),
+                FormatadorMoeda.formatarComSinal(efeitoNoSaldo()),
                 FormatadorMoeda.formatar(saldoAcumulado));
     }
 
@@ -138,8 +151,7 @@ public abstract class Transacao implements Imprimivel {
 
     // Modificador de pacote (package-private): apenas classes do pacote 'modelo' (como Conta) podem alterar valor e categoria
     void setValor(BigDecimal valor) throws ValorInvalidoException {
-        validarValor(valor);
-        this.valor = valor;
+        this.valor =validarValor(valor);
     }
 
     void setCategoria(Categoria categoria ) throws CategoriaNaoDefinidaException {

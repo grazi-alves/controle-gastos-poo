@@ -20,7 +20,7 @@ public class Despesa extends Transacao {
 
     // Polimorfismo de sobrescrita: despesa retorna valor negativo (subtrai do saldo)
     @Override
-    public BigDecimal efeitoNoSaldo() {
-        return getValor().negate();
+    protected BigDecimal aplicarSinal(BigDecimal valor) {
+        return valor.negate();
     }
 }

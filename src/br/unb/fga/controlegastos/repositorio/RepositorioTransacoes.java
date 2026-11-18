@@ -10,4 +10,5 @@ public interface RepositorioTransacoes <T extends Transacao> {
     T buscarPorId(int id) throws IdDesconhecidoException;
     void removerPorId(int id) throws IdDesconhecidoException;
     List<T> listarTodos();
+    boolean existe(int id);
 }
