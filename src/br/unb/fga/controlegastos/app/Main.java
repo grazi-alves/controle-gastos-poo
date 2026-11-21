@@ -11,9 +11,8 @@ import br.unb.fga.controlegastos.modelo.Receita;
 import br.unb.fga.controlegastos.modelo.TipoTransacao;
 import br.unb.fga.controlegastos.modelo.Transacao;
 
-
+/** Main de POO */
 public class Main {
-
 
     public static void main(String[] args) {
         List<Transacao> transacoes = new ArrayList<>();
@@ -53,6 +52,7 @@ public class Main {
             }
         }
     }
+
     private static void exibirMenu() {
         System.out.println("\n=== CONTROLE DE GASTOS ===");
         System.out.println("1 - Adicionar receita");
@@ -77,4 +77,80 @@ public class Main {
             return;
         }
 
+        Categoria categoria = escolherCategoria(scanner, tipo);
+        if (categoria == null) {
+            return;
+        }
+
+        try {
+            Transacao transacao;
+            if (tipo == TipoTransacao.RECEITA) {
+                transacao = new Receita(nome, descricao, valor, categoria);
+            } else {
+                transacao = new Despesa(nome, descricao, valor, categoria);
+            }
+
+            transacoes.add(transacao);
+            System.out.println(tipo == TipoTransacao.RECEITA
+                    ? "Receita adicionada com sucesso."
+                    : "Despesa adicionada com sucesso.");
+        } catch (ControleDeGastosException e) {
+            System.out.println("Não foi possível adicionar a transação: " + e.getMessage());
+        }
+    }
+
+    private static String lerTexto(Scanner scanner, String mensagem) {
+        System.out.print(mensagem);
+        return scanner.nextLine().trim();
+    }
+
+    private static Categoria escolherCategoria(Scanner scanner, TipoTransacao tipo) {
+        List<Categoria> categoriasDisponiveis = new ArrayList<>();
+
+        System.out.println("Categorias:");
+        for (Categoria categoria : Categoria.values()) {
+            if (categoria.getTipo() == tipo) {
+                categoriasDisponiveis.add(categoria);
+                System.out.println(categoriasDisponiveis.size() + " - " + categoria.getNome());
+            }
+        }
+
+        System.out.print("Escolha a categoria: ");
+        String entrada = scanner.nextLine().trim();
+        try {
+            int indice = Integer.parseInt(entrada) - 1;
+            if (indice >= 0 && indice < categoriasDisponiveis.size()) {
+                return categoriasDisponiveis.get(indice);
+            }
+        } catch (NumberFormatException e) {
+            
+            System.out.println("Entrada inválida. Digite o número correspondente à categoria.");
+        }
+
+        System.out.println("Categoria inválida. A transação não foi adicionada.");
+        return null;
+    }
+
+    private static BigDecimal calcularSaldo(List<Transacao> transacoes) {
+        BigDecimal saldo = BigDecimal.ZERO;
+        for (Transacao transacao : transacoes) {
+            saldo = saldo.add(transacao.efeitoNoSaldo());
+        }
+        return saldo;
+    }
+
+    private static void imprimirExtrato(List<Transacao> transacoes) {
+        if (transacoes.isEmpty()) {
+            System.out.println("Ainda não há transações para exibir.");
+            return;
+        }
+
+        System.out.println("\n ID  TIPO     NOME                      CATEGORIA       VALOR      SALDO");
+        BigDecimal saldoAcumulado = BigDecimal.ZERO;
+        for (Transacao transacao : transacoes) {
+            saldoAcumulado = saldoAcumulado.add(transacao.efeitoNoSaldo());
+            System.out.println(transacao.linhaDeExtrato(saldoAcumulado));
+        }
+        System.out.println("Saldo final: R$ " + saldoAcumulado.toPlainString());
+    }
 }
