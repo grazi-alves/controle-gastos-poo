@@ -53,5 +53,28 @@ public class Main {
             }
         }
     }
-    
+    private static void exibirMenu() {
+        System.out.println("\n=== CONTROLE DE GASTOS ===");
+        System.out.println("1 - Adicionar receita");
+        System.out.println("2 - Adicionar despesa");
+        System.out.println("3 - Imprimir extrato");
+        System.out.println("4 - Consultar saldo");
+        System.out.println("0 - Sair");
+        System.out.print("Escolha: ");
+    }
+
+    private static void adicionarTransacao(Scanner scanner, List<Transacao> transacoes,
+            TipoTransacao tipo) {
+        String nome = lerTexto(scanner, "Nome: ");
+        String descricao = lerTexto(scanner, "Descrição: ");
+
+        System.out.print("Valor: R$ ");
+        BigDecimal valor;
+        try {
+            valor = new BigDecimal(scanner.nextLine().trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            System.out.println("Valor inválido. Digite um número, por exemplo: 125,50.");
+            return;
+        }
+
 }
