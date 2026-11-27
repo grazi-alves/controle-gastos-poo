@@ -32,20 +32,24 @@ Você pode obter o projeto de duas formas:
 Se você tem o Git instalado, basta clonar o repositório com o comando:
 
 ```bash
-git clone https://github.com/SEU-USUARIO/controle-gastos-oo.git
+git clone https://github.com/grazi-alves/controle-gastos-oo.git
+cd controle-gastos-poo
 ```
 
-Depois, abra a pasta do projeto no Visual Studio Code.
 
 ### 2. Baixando o arquivo .zip
 
 - Acesse o repositório no GitHub.
 - Clique em **Code** > **Download ZIP**.
 - Extraia o arquivo `.zip` em uma pasta de sua preferência.
-- Abra a pasta extraída no Visual Studio Code, caso tenha o editor instalado.
-
 ---
 
+## Requisitos
+
+- Java **JDK 17 ou superior** (verifique com `java -version` e `javac -version`).
+- Nenhuma biblioteca externa: o projeto usa somente a biblioteca padrão do Java.
+
+---
 ## Instruções para Compilação e Execução
 
 ### 1. Compilação
@@ -69,110 +73,171 @@ Se preferir compilar pelo terminal, siga os passos abaixo:
 1. Abra o terminal na pasta raiz do projeto.
 2. Compile todos os arquivos `.java` da pasta `src` para a pasta `bin`:
 
-   **Linux / macOS**
 
-   ```bash
-   mkdir -p bin
-   javac -d bin $(find src -name "*.java")
-   ```
+### Windows (PowerShell)
 
-   **Windows (Prompt de Comando)**
-
-   ```bat
-   mkdir bin
-   dir /s /b src\*.java > fontes.txt
-   javac -d bin @fontes.txt
-   ```
-
-### 2. Execução
-
-#### 2.1 Visual Studio Code (VS Code)
-
-- Caso tenha optado pelo VS Code:
-  1. Abra o arquivo `Main.java`
-  2. Clique no botão de play ▶️ no canto superior direito para executar o programa.
-
-#### 2.2 Terminal
-
-- Caso tenha optado pelo terminal, após a compilação execute o programa principal com:
-
-```bash
-java -cp bin controlegastos.app.Main
+```powershell
+javac -encoding UTF-8 -d bin (Get-ChildItem -Recurse -Filter *.java src).FullName
+java -cp bin br.unb.fga.controlegastos.app.Main
 ```
 
-### 3. Observações
+### Windows (Prompt de Comando)
 
-- É necessário ter o Java instalado (JDK 17 ou superior).
-- O projeto usa somente a biblioteca padrão do Java, sem frameworks nem bibliotecas externas.
-- As principais pastas do projeto são `src` (código-fonte) e `docs` (diagrama UML e relatório).
+```bat
+dir /s /b src\*.java > fontes.txt
+javac -encoding UTF-8 -d bin @fontes.txt
+java -cp bin br.unb.fga.controlegastos.app.Main
+```
+
+### Linux / macOS
+
+```bash
+javac -encoding UTF-8 -d bin $(find src -name "*.java")
+java -cp bin br.unb.fga.controlegastos.app.Main
+```
+
+### Acentos no console do Windows
+
+Se os acentos aparecerem como `?` ou `Ã§`, execute antes do `java`:
+
+```powershell
+chcp 65001
+```
+
+No JDK 19 ou superior, também é possível executar com:
+
+```powershell
+java -Dstdout.encoding=UTF-8 -cp bin br.unb.fga.controlegastos.app.Main
+```
+## Como usar
+
+Ao iniciar, o programa mostra a tela inicial:
+
+```
+=== CONTROLE DE GASTOS ===
+1 - Rodar roteiro de demonstração
+2 - Usar o controle de gastos
+0 - Sair
+```
+
+### 1 - Roteiro de demonstração
+
+Executa automaticamente, com a conta de **Maria Souza**, todos os exemplos do enunciado:
+
+- **4.1:** inserção das cinco transações e extrato;
+- **4.2:** atualização da transação 3 (R$ 650,00 → R$ 700,00) e remoção da transação 4;
+- **4.3:** as sete situações de exceção (E1 a E7), cada uma capturada, com a mensagem exibida;
+- **conferência do saldo final:** esperado R$ 2.499,60.
+
+Em seguida, executa os **casos complementares**: ordem de verificação das regras, valor zero e texto em branco, atualização de categoria e de nome/descrição, identificadores inexistentes ou repetidos, extratos por categoria e por período, leitura de valores no padrão brasileiro e coerção com `equals`.
+
+Cada caso de erro compara a exceção obtida com a esperada e confere se a conta permaneceu inalterada. O resultado aparece como `(OK)`, ou como `FALHOU` / `CONTA ALTERADA` em caso de divergência.
+
+Ao final, o programa pergunta se o usuário deseja usar o controle de gastos.
+
+### 2 - Controle de gastos (menu interativo)
+
+O programa pede o nome do titular e abre o menu:
+
+```
+1 - Adicionar receita
+2 - Adicionar despesa
+3 - Imprimir extrato
+4 - Consultar saldo
+5 - Atualizar transação   (valor, categoria ou nome e descrição)
+6 - Remover transação
+0 - Sair
+```
+
+- Valores são digitados no **padrão brasileiro**: `2400`, `2.400`, `2.400,00` ou `125,50`. Formatos ambíguos, como `2.4` ou `2,400`, são recusados.
+- Na inserção e na atualização, só são listadas as categorias compatíveis com o tipo da transação (receita ou despesa).
+- Qualquer operação recusada (saldo insuficiente, valor inválido, nome vazio, id inexistente...) exibe a mensagem do erro, e o programa continua, com a conta exatamente como estava.
 
 ---
+
+
+
 
 ## Estrutura do Projeto
 
 ```
 .
 ├── README.md
-├── docs/        # diagrama de classes (UML) e relatório
-├── media/       # vídeo de demonstração e prints da execução
 └── src/
-    └── controlegastos/
-        ├── modelo/     # Transacao, Receita, Despesa, Categoria, Conta, Titular
-        ├── excecoes/   # ControleGastosException e as exceções do domínio
-        ├── servico/    # interfaces e classes genéricas
-        └── app/        # Main com o roteiro de demonstração
+    └── br/unb/fga/controlegastos/
+        ├── app/
+        │   ├── Main.java                    # tela inicial e menu interativo
+        │   └── RoteiroDemonstracao.java     # roteiro dos exemplos 4.1, 4.2 e 4.3 + casos complementares
+        ├── modelo/
+        │   ├── Transacao.java               # superclasse abstrata das transações
+        │   ├── Receita.java                 # soma o valor ao saldo
+        │   ├── Despesa.java                 # subtrai o valor do saldo
+        │   ├── Categoria.java               # plano de contas (enum)
+        │   ├── TipoTransacao.java           # RECEITA ou DESPESA (enum)
+        │   ├── Conta.java                   # guarda as transações e mantém o saldo
+        │   ├── Pessoa.java                  # titular da conta
+        │   ├── OperacoesDeConta.java        # interface das operações da conta
+        │   └── Imprimivel.java              # interface: linha do extrato e detalhamento
+        ├── repositorio/
+        │   ├── RepositorioTransacoes.java   # interface genérica <T extends Transacao>
+        │   └── RepositorioEmMemoria.java    # implementação com lista em memória
+        ├── excecoes/
+        │   ├── ControleDeGastosException.java      # exceção-base do aplicativo
+        │   ├── ValorInvalidoException.java
+        │   ├── NomeInvalidoOuNuloException.java
+        │   ├── CategoriaNaoDefinidaException.java
+        │   ├── SaldoInsuficienteException.java
+        │   ├── IdDesconhecidoException.java        # extra: id inexistente
+        │   ├── TransacaoJaRegistradaException.java # extra: mesma transação inserida duas vezes
+        │   └── DataInvalidaException.java          # extra: período de extrato inválido
+        └── util/
+            └── FormatadorMoeda.java         # formata e lê valores em reais (pt-BR)
 ```
-
----
-
-## Vídeo de Demonstração
-
-- O vídeo de demonstração está disponível na pasta `media` do projeto.
-- Para assistir, abra o arquivo `media/video.mp4` com seu player de vídeo favorito.
-
----
-
-## Prints da Execução
-
-1. Inserção de transações e extrato:\
-   [Print 1](media/print1.png)
-2. Atualização e remoção de transações:\
-   [Print 2](media/print2.png)
-3. Tratamento das exceções:\
-   [Print 3](media/print3.png)
-
----
-
 ## Principais Funcionalidades Implementadas
 
-<!-- Ajustar esta lista ao final do projeto, mantendo só o que foi realmente implementado. -->
-
 - Cadastro de transações do tipo receita e despesa
-- Atualização e remoção de transações existentes
-- Plano de contas com categorias de receita e de despesa
-- Consulta do saldo atual, sempre atualizado após cada operação
-- Extrato com saldo acumulado após cada transação e saldo final
-- Exceções próprias: `ValorInvalidoException`, `NomeInvalidoOuNuloException`, `CategoriaNaoDefinidaException` e `SaldoInsuficienteException`
+- Atualização de transações (valor, categoria, nome e descrição) e remoção
+- Plano de contas com categorias de receita e de despesa (as mínimas do enunciado e outras)
+- Saldo sempre atualizado e nunca negativo
+- Extrato com o saldo acumulado após cada transação e o saldo final
+- Extrato filtrado por categoria e por período
+- Detalhamento de uma transação, com a descrição
+- Leitura e exibição de valores no padrão brasileiro, com `BigDecimal`
+- Exceções próprias: `ValorInvalidoException`, `NomeInvalidoOuNuloException`, `CategoriaNaoDefinidaException` e `SaldoInsuficienteException`, todas derivadas de `ControleDeGastosException`
+- Ordem de verificação do enunciado: (1) nome e descrição, (2) categoria, (3) valor, (4) saldo
 - Conta consistente após falha: operação recusada não altera saldo nem transações
-- Uso de herança, polimorfismo (sobrescrita, sobrecarga, coerção, inclusão e paramétrico) e encapsulamento
+- Roteiro de demonstração automático com verificação de esperado × obtido
 
 ---
 
 ## Conceitos de Orientação a Objetos Aplicados
 
-<!-- Preencher ao final, com a classe e o método onde cada conceito aparece. -->
+| Conceito | Onde aparece |
+|----------|--------------|
+| Classes e objetos | `Transacao`, `Receita`, `Despesa`, `Conta`, `Pessoa`, `RepositorioEmMemoria`; objetos criados na `Main` e no `RoteiroDemonstracao` |
+| Pacotes | `app`, `modelo`, `repositorio`, `excecoes`, `util` |
+| Interfaces | `OperacoesDeConta`, `Imprimivel`, `RepositorioTransacoes<T>`; a `Main` declara as variáveis pelo tipo da interface |
+| Modificadores de acesso | atributos `private`; construtores e `aplicarSinal()` de `Transacao` `protected`; `setValor`, `setCategoria` e `simularEfeito` de pacote (só a `Conta` altera valor e categoria) |
+| Elementos estáticos | gerador de ids `proximoId`, formatador de datas, constantes da `Conta`, `FormatadorMoeda`, `Categoria.porTipo()` |
+| Herança simples | `Transacao` → `Receita` / `Despesa` (com `super`); `ControleDeGastosException` → exceções do domínio |
+| Polimorfismo de sobrescrita | `aplicarSinal()` em `Receita` e `Despesa`; `Categoria.toString()`; `equals` / `hashCode` |
+| Polimorfismo de sobrecarga | `Conta.extrato()` (3 versões), `Conta.atualizar()` (3 versões), construtores de `Receita` e `Despesa` |
+| Polimorfismo de coerção | `Transacao.equals(Object)`: `instanceof` e cast explícito para `Transacao` |
+| Polimorfismo de inclusão | listas de `Transacao` com receitas e despesas; `Imprimivel linha = t` no extrato |
+| Polimorfismo paramétrico | `RepositorioTransacoes<T extends Transacao>` e `RepositorioEmMemoria<T>` |
+| Exceções | 4 exceções do enunciado + 3 extras; `throw` / `throws` no modelo e `try` / `catch` na `Main` e no roteiro |
 
-| Conceito | Onde aparece | Justificativa |
-|----------|--------------|---------------|
-| Classes e objetos | [preencher] | [preencher] |
-| Encapsulamento (pacotes, interfaces, modificadores) | [preencher] | [preencher] |
-| Herança simples | [preencher] | [preencher] |
-| Polimorfismo (5 tipos) | [preencher] | [preencher] |
-| Exceções | [preencher] | [preencher] |
 
 ---
+
+
+
+
+
+
 
 
 ## Contato
 
 grazielealves.tech@gmail.com
+pedromsgabeto@gmail.com
