@@ -55,6 +55,17 @@ public class Conta implements OperacoesDeConta {
         repositorio.adicionar(t);   // só altera a conta depois de tudo validado
         saldo = novoSaldo;
     }
+    @Override
+    public String detalhar(int id) throws IdDesconhecidoException {
+        Imprimivel item = repositorio.buscarPorId(id);   // uso pela interface Imprimivel
+        return item.detalhamento();
+    }
+
+
+    @Override
+    public TipoTransacao tipoDe(int id) throws IdDesconhecidoException {
+        return repositorio.buscarPorId(id).getTipoEsperado();
+    }
 
     @Override
     public void remover(int id) throws IdDesconhecidoException, SaldoInsuficienteException {
@@ -141,17 +152,23 @@ public class Conta implements OperacoesDeConta {
                 .append(QUEBRA);
 
         BigDecimal acumulado = BigDecimal.ZERO;
+        boolean encontrouAlguma = false;
         for (Transacao t : repositorio.listarTodos()) {   // inclusão: Receita e Despesa tratadas como Transacao
             acumulado = acumulado.add(t.efeitoNoSaldo());
             if (filtro.test(t)) {
                 Imprimivel linha = t;                     // uso pela interface Imprimivel
                 sb.append(linha.linhaDeExtrato(acumulado)).append(QUEBRA);
+                encontrouAlguma = true;
             }
+        }
+        if(!encontrouAlguma){
+            sb.append("Ainda não há transações para exibir.").append(QUEBRA);
         }
         sb.append("-".repeat(LARGURA)).append(QUEBRA);
         sb.append("SALDO FINAL: ").append(FormatadorMoeda.formatar(saldo));
         return sb.toString();
     }
+
 
     // consultas
 
@@ -163,6 +180,7 @@ public class Conta implements OperacoesDeConta {
     public Pessoa getTitular() {
         return titular;
     }
+
 
     /** Totais de receitas e despesas, mais o saldo atual. */
     public String resumoPorTipo() {

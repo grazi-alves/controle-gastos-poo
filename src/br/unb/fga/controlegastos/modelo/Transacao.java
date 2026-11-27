@@ -3,13 +3,15 @@ package br.unb.fga.controlegastos.modelo;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 import br.unb.fga.controlegastos.excecoes.*;
 import br.unb.fga.controlegastos.util.FormatadorMoeda;
 
 public abstract class Transacao implements Imprimivel {
     // Elemento estático: gerador sequencial único (não reaproveita ID após remoção)
     private static int proximoId = 1;
-
+    private static final DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final int id;
     private String nome;
     private String descricao;
@@ -98,6 +100,27 @@ public abstract class Transacao implements Imprimivel {
         return aplicarSinal(validarValor(novoValor));
     }
 
+    // Polimorfismo de COERÇÃO: o parâmetro chega como Object e, depois da
+    // verificação com instanceof, é convertido explicitamente para Transacao.
+    // Usado pelo List.remove(Object) em RepositorioEmMemoria.removerPorId().
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Transacao)) {
+            return false;
+        }
+        Transacao outra = (Transacao) o;   // cast explícito de referência
+        return this.id == outra.id;
+    }
+
+    // Contrato do Java: quem sobrescreve equals também sobrescreve hashCode
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(id);
+    }
 
     // Implementação da interface Imprimivel
     @Override
@@ -106,6 +129,16 @@ public abstract class Transacao implements Imprimivel {
                 id, tipoEsperado, nome, categoria,
                 FormatadorMoeda.formatarComSinal(efeitoNoSaldo()),
                 FormatadorMoeda.formatar(saldoAcumulado));
+    }
+    @Override
+    public String detalhamento() {
+        return    "ID:        " + id + System.lineSeparator()
+                + "Tipo:      " + tipoEsperado + System.lineSeparator()
+                + "Nome:      " + nome + System.lineSeparator()
+                + "Descrição: " + descricao + System.lineSeparator()
+                + "Valor:     " + FormatadorMoeda.formatar(valor) + System.lineSeparator()
+                + "Data:      " + data.format(formatoData) + System.lineSeparator()
+                + "Categoria: " + categoria;
     }
 
     // Getters
